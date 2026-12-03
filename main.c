@@ -6,6 +6,7 @@ typedef struct {
         char titulo [200];
         int id;
         int ano;
+        char autor [200];
         char categoria [100];
         char estrela [6];
     } Livro;
@@ -25,22 +26,28 @@ void cadastrar_livro ( Livro **vetor, int *total_livros ) {
     Livro livro ;
     do {
 
-        printf ("CADASTRE O LIVRO: \n");
+        printf ("\nCADASTRE O LIVRO: \n");
 
 
         printf ("ID da obra: \n");
         scanf ("%d", &livro.id);
 
-            while ( search_id (*vetor, *total_livros, livro.id)) {
+        while ( search_id (*vetor, *total_livros, livro.id)) {
             printf("O ID %d ja esta cadastrado. Digite outro ID: ", livro.id);
             scanf("%d", &livro.id);
             } //chama uma função que verificará se aquele id ja existe
+        getchar();
 
         printf ("Título da obra: \n");
         fgets (livro.titulo, sizeof (livro.titulo), stdin);
+        
 
         printf ("Ano de publicação da obra: \n");
         scanf ("%d", &livro.ano);
+        getchar(); 
+
+        printf ("Autor da obra: \n");
+        fgets (livro.autor, sizeof (livro.autor), stdin);
 
         printf ("Qual a categoria da obra: \n");
         fgets (livro.categoria, sizeof (livro.categoria), stdin);
@@ -59,8 +66,8 @@ void cadastrar_livro ( Livro **vetor, int *total_livros ) {
             }
 
             *vetor = temporario; //recebe o novo ponteiro com a nova região de memória
-            *total_livros += 1;
             (*vetor)[*total_livros] = livro; //coloca o novo livro adc no final vetor dinamico no qual o indice é *total_livros 
+            *total_livros += 1;
 
         printf ("Deseja cadastrar mais um livro ?\n");
         scanf (" %c",&r);
@@ -76,6 +83,7 @@ void listar_livros (Livro **vetor, int *total){
 
     if (*total ==0){
         printf("Não há livros adcionados :( \n");
+        return;
     }
 
     do {
@@ -88,14 +96,14 @@ void listar_livros (Livro **vetor, int *total){
         scanf("%d",&opcao);
 
         if (opcao == 1){ //bubble sort com letras da string .titulo
-            char prim [200]; //vetor auxiliar da inversão
+            Livro temp; //vetor auxiliar da inversão
 
              for (int i = 0; i < *total; i++){
-                for (int j = 0; j < *total; j++){
-                    if (strcmp ((*vetor)[j].titulo, (*vetor)[j+1].titulo > 0)){//compara 2 strings e retorna 0 se a 1ºvier DEPOIS da 2º
-                        strcpy (prim, (*vetor)[j].titulo);//essa funçao copia uma string para dentro da outra
-                        strcpy ((*vetor)[j].titulo,(*vetor)[j+1].titulo);
-                        strcpy ((*vetor)[j+1].titulo,prim);//no final esta invertendo a posiçao de j com j+1 (deixar na ordem alfab.)
+                for (int j = 0; j < *total-1-i; j++){
+                    if (strcmp ((*vetor)[j].titulo, (*vetor)[j+1].titulo) > 0){//compara 2 strings e retorna 0 se a 1ºvier DEPOIS da 2º
+                       temp = (*vetor)[j];
+                       (*vetor)[j] = (*vetor)[j+1];
+                       (*vetor)[j+1] = temp;
                     }
 
                 }
@@ -105,18 +113,16 @@ void listar_livros (Livro **vetor, int *total){
             for (int i = 0; i < *total; i++){
                 printf("%s\n",(*vetor)[i].titulo);
             }
-             
         }
 
         if (opcao == 2){    //bubble sort com números (anos)
-            int maior;
-
-            for (int i = 0; i < *total; i++){
-                for (int j = 0; j < *total; j++){
-                    if ((*vetor)[j].ano > (*vetor)[j+1].ano) {
-                        maior = (*vetor)[j].ano;
-                    (*vetor)[j].ano = (*vetor)[j+1].ano;
-                        (*vetor)[j+1].ano= maior;
+            Livro temp;
+            for (int i = 0; i < *total-1; i++){
+                for (int j = 0; j < *total-1-i; j++){  //(*total-1-i) pq a cada iteração do for externo, o maior elemento vai pro final do vetor, então não precisa comparar ele de novo
+                    if ((*vetor)[j].ano > (*vetor)[j+1].ano) { //compara 2 strings e retorna 0 se a 1ºvier DEPOIS da 2º
+                        temp = (*vetor)[j];
+                        (*vetor)[j] = (*vetor)[j+1];
+                        (*vetor)[j+1] = temp;
                     }
                 }    
             }
@@ -124,14 +130,14 @@ void listar_livros (Livro **vetor, int *total){
 
             printf("Listagem Antigo -> Recente: ");//apos organizar p ordem de anos,imprime os livros
             for (int i = 0; i < *total; i++){
-                printf("%d",(*vetor)[i].ano);
+                printf("%d\n",(*vetor)[i].ano);
             }
         
 
     } while (opcao != 3);
+}
 
-
-void estrelas(int *vetor, int *total){
+void estrelas(Livro **vetor, int *total){
 
 printf("-----Avaliação com Estrelas GIsas-----\n");
 printf("Sumário:\n");
@@ -153,74 +159,94 @@ printf("Listagem por título: ");
     }
 }
 
-int buscar_livros (int **vetor, int *total_livros){
+void buscar_livros (Livro **vetor, int *total){
     int opcao;
     char frase[200], escritor[200], genero[200];
 
-     do {
+    if (*total == 0){
+        printf("Não há livros adcionados :( \n");
+        return; 
+    }
+
+    do {
 
         printf("----- Buscar por livro -----\n");
-        printf("Opções: \n")
+        printf("Opções: \n");
         printf("1 - Buscar por título\n");
         printf("2 - Buscar por autor\n");
         printf("3 - Buscar por categoria\n");
         printf("4 - Sair\n");
         scanf("%d",&opcao);
+        getchar();
 
         switch (opcao){
 
-            case 1:
+            case 1: {
                 printf("Digite o título: \n");
                 fgets(frase, sizeof (frase),stdin);
+                frase[strcspn(frase, "\n")] = '\0';
 
-                char *resultado = strstr ((*vetor).titulo, frase);
 
-                if (resultado != NULL){
-                    printf("%s\n",resultado);
+                for (int i = 0; i < *total; i++){
+                    if (strstr ((*vetor)[i].titulo, frase) != NULL){
+                        printf("%s\n",(*vetor)[i].titulo);
+                   };
+                }
+                     if (strstr ((*vetor)[i].titulo, frase) == NULL){
 
-                } else {
-
-                    printf("Título não encontrado\n");
-                }    
-
+                        printf("Título não encontrado\n");
+                    }    
+                }   
+                
             break;
 
-            case 2:
+            case 2: {
+
                 printf("Digite o autor: \n");
                 fgets(escritor, sizeof(escritor),stdin);
+                escritor[strcspn(escritor, "\n")] = '\0'; 
 
-                char *result = strstr ((*vetor).autor, escritor);
-
-                if (result != NULL){
-                    printf("%s\n",result);
-                } else {
+                for (int i = 0; i < *total; i++) {
+                    if (strstr ((*vetor)[i].autor, escritor) != NULL){
+                        printf("%s\n",(*vetor)[i].autor);
+                    }
+                }     
+                    if (strstr ((*vetor)[i].autor, escritor) == NULL){
                     printf("Autor não encontrado\n");
-                }
-
+                    }
+            }
+              
+                    
             break;
 
-            case 3:
+            case 3:{
                 printf("Digite a categoria: \n");
                 fgets(genero, sizeof(genero),stdin);
+                genero[strcspn(genero, "\n")] = '\0'; //remove a quebra de linha do fgets para o strstr funcionar
 
-                char *resposta = strstr ((*vetor).categoria, genero);
-
-                if (resposta != NULL){
-
-                    printf("%s\n",resposta);
-                }else {
-
-                    printf("Categoria não encontrada\n");
+                for (int i = 0; i < *total; i++){
+                    if (strstr ((*vetor)[i].categoria, genero) != NULL){
+                        printf("%s\n",(*vetor)[i].categoria);
+                    }    
                 }
-
+                    if (strstr ((*vetor)[i].categoria, genero) == NULL){
+                        printf("Categoria não encontrada\n");
+                    }
+                
+            }
             break;
+            
         
         default:
             break;
-        }
+        
 
-      } while (opcao = 4);
-}
+      } while (opcao != 4);
+
+    }
+//void remover_livros(Livro **vetor, int *total){
+    //int x;
+
 
 int main () {
     int opcao, total_livros = 0;
@@ -233,7 +259,7 @@ int main () {
         printf ("1 - Cadastrar livro\n");
         printf ("2 - Listar todos os livros\n");
         printf ("3 - Buscar livros\n");
-        printf ("4 - Remover livro por ID\n");
+        //printf ("4 - Remover livro por ID\n");
         printf ("5 - Avaliação");
         printf ("6 - Sair\n");
         printf ("Escolha a opção desejada:\n");
@@ -254,16 +280,16 @@ int main () {
                 buscar_livros (&vetor, &total_livros);
                 break;
 
-            case 4 :
-                remover_livros ();
-                break;
+            //case 4 :
+                //remover_livros (&vetor, &total_livros);
+                //break;
 
             case 5:
                 estrelas (&vetor, &total_livros);
                 break;
 
             case 6 :
-                Printf("Programa finalizado.");
+                printf("Programa finalizado.");
                 free(vetor);    //liberar a memória da heap
                 return 0;
 
@@ -271,7 +297,7 @@ int main () {
                 printf("Opcao invalida.\n");
 
        }
-    } while (opcao != 5);
+    } while (opcao != 6);
 
     return 0;
 }
