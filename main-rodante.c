@@ -11,7 +11,7 @@ typedef struct {
         char estrela [6];
     } Livro;
 
- //essa funçao vai procurar se ja ha um id x adcionado (um id por livro)   
+ //essa funçao vai procurar se ja ha um id x adcionado (um id por livro)    
 int search_id (Livro *vetor, int total_livros, int id){
     for (int i = 0; i < total_livros; i++){
         if (vetor[i].id == id ){
