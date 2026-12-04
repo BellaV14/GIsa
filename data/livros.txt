@@ -1,0 +1,9 @@
+1;Jogos Vulgares;Andressa Urach;2024;Biografia;*****
+2;Morto até o Anoitecer;Charlaine Harris;2001;Fantasia;****
+3;C para Idiotas;Dan Gookin;1994;Computação;****
+4;Duna;Frank Herbert;1965;Ficção Científica;*****
+5;Messias de Duna;Frank Herbert;1969;Ficção Científica;****
+6;Filhos de Duna;Frank Herbert;1976;Ficção Científica;****
+7;Imperador Deus de Duna;Frank Herbert;1981;Ficção Científica;****
+8;Hereges de Duna;Frank Herbert;1984;Ficção Científica;****
+9;As Herdeiras de Duna;Frank Herbert;1985;Ficção Científica;****
